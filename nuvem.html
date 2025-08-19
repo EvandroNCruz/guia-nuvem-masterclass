@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guia Interativo: Gestão de Arquivos na Nuvem</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Corporate -->
+    <!-- Application Structure Plan: A thematic, single-page application with a sticky top navigation for quick access to key sections: 'Início', 'Por que a Nuvem?', 'OneDrive vs. SharePoint', 'Plano de Emergência', and 'Nossas Regras'. This structure was chosen to transform a linear document into a task-oriented, interactive guide. Users can either follow the logical flow or jump directly to solve a specific problem (e.g., how to recover a file), which is more user-friendly than a static handout. The core interaction is a scenario-based tool to help users decide between OneDrive and SharePoint, making the learning process active rather than passive. -->
+    <!-- Visualization & Content Choices: 1. Report Info: Cloud benefits -> Goal: Inform -> Presentation: Icon-based cards (HTML/CSS) -> Interaction: Hover effects -> Justification: Visually breaks down key concepts for quick scanning. 2. Report Info: OneDrive vs. SharePoint comparison -> Goal: Compare/Guide -> Presentation: Interactive scenario selector (HTML dropdown + JS) that highlights the correct tool -> Interaction: User selects a task, UI updates to recommend a tool and explain why -> Justification: Actively engages the user in the decision-making process, improving retention over a static table. 3. Report Info: File recovery steps -> Goal: Instruct -> Presentation: Step-by-step accordions (HTML/JS) -> Interaction: Click to expand/collapse steps -> Justification: Organizes complex instructions into manageable, sequential chunks, reducing user overwhelm. 4. Report Info: Team rules/best practices -> Goal: Organize -> Presentation: Checklists and a CSS-based diagram for folder structure -> Interaction: Hover tooltips on diagram -> Justification: Presents rules in an actionable format and visualizes abstract concepts like folder hierarchy. Library/Method: Vanilla JS and Tailwind CSS. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f7f4;
+            color: #3d405b;
+        }
+        .nav-link {
+            transition: color 0.3s, border-bottom-color 0.3s;
+        }
+        .nav-link.active, .nav-link:hover {
+            color: #81b29a;
+            border-bottom-color: #81b29a;
+        }
+        .card {
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-in-out;
+        }
+        .tool-card {
+            transition: all 0.5s ease;
+            border: 2px solid transparent;
+        }
+        .tool-card.highlight {
+            border-color: #81b29a;
+            transform: scale(1.03);
+            box-shadow: 0 10px 15px -3px rgba(129, 178, 154, 0.2), 0 4px 6px -2px rgba(129, 178, 154, 0.1);
+        }
+        .tool-card.dim {
+            opacity: 0.5;
+            filter: grayscale(50%);
+        }
+        .sticky-nav {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="sticky-nav bg-white/80 backdrop-blur-lg shadow-sm">
+        <div class="container mx-auto px-6 py-4">
+            <nav class="flex items-center justify-between">
+                <h1 class="text-xl font-bold text-[#3d405b]">Guia da Nuvem</h1>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#inicio" class="nav-link text-gray-600 border-b-2 border-transparent pb-1">Início</a>
+                    <a href="#porque" class="nav-link text-gray-600 border-b-2 border-transparent pb-1">Por que a Nuvem?</a>
+                    <a href="#comparativo" class="nav-link text-gray-600 border-b-2 border-transparent pb-1">OneDrive vs SharePoint</a>
+                    <a href="#emergencia" class="nav-link text-gray-600 border-b-2 border-transparent pb-1">Plano de Emergência</a>
+                    <a href="#regras" class="nav-link text-gray-600 border-b-2 border-transparent pb-1">Nossas Regras</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-6 py-12">
+
+        <section id="inicio" class="text-center mb-24 scroll-mt-20">
+            <h2 class="text-4xl md:text-5xl font-bold text-[#3d405b] mb-4">Trabalhando de Forma Inteligente na Nuvem</h2>
+            <p class="text-lg text-gray-600 max-w-3xl mx-auto">
+                Este guia interativo foi criado para ajudar nossa equipe a utilizar as ferramentas de nuvem, como OneDrive e SharePoint, de forma eficiente e segura. Aprenda as melhores práticas, entenda qual ferramenta usar em cada situação e saiba como agir em caso de emergência para proteger nosso trabalho.
+            </p>
+        </section>
+
+        <section id="porque" class="mb-24 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-4">Por que a Nuvem Transforma Nosso Trabalho?</h2>
+            <p class="text-center text-gray-600 mb-12 max-w-2xl mx-auto">A nuvem é mais do que um simples armazenamento online. É uma plataforma que potencializa nossa forma de trabalhar. Aqui estão os principais benefícios que ela nos oferece.</p>
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="card bg-white p-6 rounded-lg shadow-md text-center">
+                    <div class="text-4xl mb-4 text-[#e07a5f]">🌐</div>
+                    <h3 class="text-xl font-bold mb-2">Acessibilidade</h3>
+                    <p class="text-gray-600">Acesse seus arquivos de qualquer lugar, a qualquer hora e em qualquer dispositivo conectado à internet.</p>
+                </div>
+                <div class="card bg-white p-6 rounded-lg shadow-md text-center">
+                    <div class="text-4xl mb-4 text-[#81b29a]">👥</div>
+                    <h3 class="text-xl font-bold mb-2">Colaboração em Tempo Real</h3>
+                    <p class="text-gray-600">Trabalhe simultaneamente com colegas no mesmo documento, vendo as alterações em tempo real.</p>
+                </div>
+                <div class="card bg-white p-6 rounded-lg shadow-md text-center">
+                    <div class="text-4xl mb-4 text-[#f2cc8f]">🛡️</div>
+                    <h3 class="text-xl font-bold mb-2">Segurança e Controle</h3>
+                    <p class="text-gray-600">Reduza o risco de perda de dados e controle quem pode ver ou editar seus arquivos com precisão.</p>
+                </div>
+                <div class="card bg-white p-6 rounded-lg shadow-md text-center">
+                    <div class="text-4xl mb-4 text-[#3d405b]">🔄</div>
+                    <h3 class="text-xl font-bold mb-2">Sincronização Automática</h3>
+                    <p class="text-gray-600">Garanta que a versão mais recente dos seus arquivos esteja sempre disponível em todos os seus dispositivos.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="comparativo" class="mb-24 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-4">OneDrive vs. SharePoint: Qual Ferramenta Usar?</h2>
+            <p class="text-center text-gray-600 mb-8 max-w-3xl mx-auto">Entender a diferença entre OneDrive e SharePoint é crucial para organizar nossos arquivos corretamente. Use o seletor abaixo para ver uma recomendação baseada na sua necessidade.</p>
+            
+            <div class="max-w-xl mx-auto bg-white p-6 rounded-lg shadow-md mb-12">
+                <label for="task-selector" class="block text-lg font-medium text-gray-700 mb-2">O que você precisa fazer?</label>
+                <select id="task-selector" class="w-full p-3 border border-gray-300 rounded-md focus:ring-[#81b29a] focus:border-[#81b29a]">
+                    <option value="none">Selecione uma tarefa...</option>
+                    <option value="onedrive">Escrever um rascunho pessoal de um relatório.</option>
+                    <option value="sharepoint">Colaborar com a equipe em um projeto compartilhado.</option>
+                    <option value="onedrive">Guardar minhas notas pessoais de uma reunião.</option>
+                    <option value="sharepoint">Criar um repositório central para os documentos do departamento.</option>
+                    <option value="onedrive">Salvar temporariamente um arquivo antes de compartilhar.</option>
+                    <option value="sharepoint">Trabalhar em uma planilha financeira com acesso para toda a equipe.</option>
+                </select>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <div id="onedrive-card" class="tool-card bg-white p-8 rounded-lg shadow-md">
+                    <h3 class="text-2xl font-bold mb-4 text-[#3d405b]">OneDrive</h3>
+                    <p class="font-semibold text-lg mb-4">Seu espaço de trabalho pessoal.</p>
+                    <ul class="space-y-3 text-gray-700">
+                        <li class="flex items-start"><span class="text-[#e07a5f] mr-2 mt-1">●</span><div><strong>Uso Principal:</strong> Arquivos pessoais, rascunhos e documentos temporários. É a sua "gaveta digital".</div></li>
+                        <li class="flex items-start"><span class="text-[#e07a5f] mr-2 mt-1">●</span><div><strong>Colaboração:</strong> Ideal para compartilhamento limitado e individual de arquivos específicos.</div></li>
+                        <li class="flex items-start"><span class="text-[#e07a5f] mr-2 mt-1">●</span><div><strong>Controle:</strong> Você gerencia quem acessa seus arquivos. O controle é seu.</div></li>
+                    </ul>
+                    <p class="mt-6 p-4 bg-blue-50 border border-blue-200 text-blue-800 rounded-md"><strong>Lembrete:</strong> Se o arquivo é só seu e talvez temporário, o OneDrive é o lugar certo.</p>
+                </div>
+                <div id="sharepoint-card" class="tool-card bg-white p-8 rounded-lg shadow-md">
+                    <h3 class="text-2xl font-bold mb-4 text-[#81b29a]">SharePoint</h3>
+                    <p class="font-semibold text-lg mb-4">O hub de colaboração da equipe.</p>
+                    <ul class="space-y-3 text-gray-700">
+                        <li class="flex items-start"><span class="text-green-500 mr-2 mt-1">●</span><div><strong>Uso Principal:</strong> Documentos de equipe, projetos e repositório centralizado de informações.</div></li>
+                        <li class="flex items-start"><span class="text-green-500 mr-2 mt-1">●</span><div><strong>Colaboração:</strong> Ferramentas robustas para trabalho em equipe, com controle de versões e fluxos de trabalho.</div></li>
+                        <li class="flex items-start"><span class="text-green-500 mr-2 mt-1">●</span><div><strong>Controle:</strong> Gerenciamento detalhado de permissões para garantir que as pessoas certas tenham o acesso certo.</div></li>
+                    </ul>
+                    <p class="mt-6 p-4 bg-green-50 border border-green-200 text-green-800 rounded-md"><strong>Lembrete:</strong> Se o arquivo pertence à equipe e precisa de colaboração, o lugar dele é no SharePoint.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="emergencia" class="mb-24 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-4">Plano de Emergência: Como Recuperar Arquivos</h2>
+            <p class="text-center text-gray-600 mb-12 max-w-2xl mx-auto">Acidentes acontecem. Um arquivo foi alterado ou apagado por engano? Não se desespere. Siga estes passos para recuperá-lo.</p>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="text-2xl font-bold mb-4">A. Restaurar Versões Anteriores</h3>
+                    <p class="mb-6 text-gray-600">Se um arquivo foi salvo com alterações indesejadas, você pode voltar no tempo para uma versão anterior.</p>
+                    <div class="space-y-2">
+                        <div class="accordion-item border rounded-md">
+                            <button class="accordion-header w-full text-left p-4 font-semibold flex justify-between items-center">
+                                Passo 1: Localize o Arquivo
+                                <span class="transform transition-transform duration-300">▼</span>
+                            </button>
+                            <div class="accordion-content px-4 pb-4 text-gray-600">
+                                No OneDrive ou SharePoint, encontre o arquivo que deseja restaurar.
+                            </div>
+                        </div>
+                        <div class="accordion-item border rounded-md">
+                            <button class="accordion-header w-full text-left p-4 font-semibold flex justify-between items-center">
+                                Passo 2: Abra o Histórico de Versões
+                                <span class="transform transition-transform duration-300">▼</span>
+                            </button>
+                            <div class="accordion-content px-4 pb-4 text-gray-600">
+                                Clique com o botão direito no arquivo e selecione "Histórico de Versões". Uma lista com todas as versões salvas anteriormente aparecerá.
+                            </div>
+                        </div>
+                        <div class="accordion-item border rounded-md">
+                            <button class="accordion-header w-full text-left p-4 font-semibold flex justify-between items-center">
+                                Passo 3: Restaure a Versão Correta
+                                <span class="transform transition-transform duration-300">▼</span>
+                            </button>
+                            <div class="accordion-content px-4 pb-4 text-gray-600">
+                                Encontre a versão que você deseja (verifique a data e quem modificou), clique nos três pontos ao lado dela e selecione "Restaurar". A versão escolhida se tornará a versão atual.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="text-2xl font-bold mb-4">B. Recuperar da Lixeira</h3>
+                    <p class="mb-6 text-gray-600">Se um arquivo ou pasta foi apagado, ele fica na lixeira por um tempo antes de ser excluído permanentemente.</p>
+                     <div class="space-y-2">
+                        <div class="accordion-item border rounded-md">
+                            <button class="accordion-header w-full text-left p-4 font-semibold flex justify-between items-center">
+                                Passo 1: Acesse a Lixeira
+                                <span class="transform transition-transform duration-300">▼</span>
+                            </button>
+                            <div class="accordion-content px-4 pb-4 text-gray-600">
+                                No menu lateral do OneDrive ou do site SharePoint, clique em "Lixeira".
+                            </div>
+                        </div>
+                        <div class="accordion-item border rounded-md">
+                            <button class="accordion-header w-full text-left p-4 font-semibold flex justify-between items-center">
+                                Passo 2: Encontre o Item Apagado
+                                <span class="transform transition-transform duration-300">▼</span>
+                            </button>
+                            <div class="accordion-content px-4 pb-4 text-gray-600">
+                                Navegue pela lista de itens apagados. Você pode ordenar por data de exclusão para facilitar.
+                            </div>
+                        </div>
+                        <div class="accordion-item border rounded-md">
+                            <button class="accordion-header w-full text-left p-4 font-semibold flex justify-between items-center">
+                                Passo 3: Restaure o Item
+                                <span class="transform transition-transform duration-300">▼</span>
+                            </button>
+                            <div class="accordion-content px-4 pb-4 text-gray-600">
+                                Selecione o arquivo ou pasta que deseja recuperar e clique no botão "Restaurar" no topo da página. O item voltará para seu local original.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="regras" class="scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-4">Nossas Regras de Ouro para a Organização</h2>
+            <p class="text-center text-gray-600 mb-12 max-w-3xl mx-auto">Para manter nosso ambiente digital limpo, organizado e eficiente, vamos seguir algumas boas práticas. Elas nos ajudarão a encontrar tudo rapidamente e a evitar confusão.</p>
+            <div class="grid lg:grid-cols-2 gap-12 items-start">
+                <div class="bg-white p-8 rounded-lg shadow-md">
+                    <h3 class="text-2xl font-bold mb-6">Checklist de Boas Práticas</h3>
+                    <ul class="space-y-4">
+                        <li class="flex items-start">
+                            <span class="text-2xl mr-3 text-green-500">✔</span>
+                            <div>
+                                <h4 class="font-semibold">Estrutura de Pastas Lógica</h4>
+                                <p class="text-gray-600">Use uma estrutura de pastas consistente e previsível. Pense em como outra pessoa procuraria por aquele arquivo.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-2xl mr-3 text-green-500">✔</span>
+                            <div>
+                                <h4 class="font-semibold">Nomes de Arquivos Descritivos</h4>
+                                <p class="text-gray-600">Evite nomes genéricos como "Documento1.docx". Use nomes claros, como "2024-08-Relatorio-Vendas-Q3.xlsx".</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-2xl mr-3 text-green-500">✔</span>
+                            <div>
+                                <h4 class="font-semibold">Gerenciamento de Permissões</h4>
+                                <p class="text-gray-600">Sempre verifique com quem está compartilhando e qual nível de acesso está concedendo (Visualizar vs. Editar).</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-2xl mr-3 text-red-500">✖</span>
+                            <div>
+                                <h4 class="font-semibold">Cuidado com a Sincronização</h4>
+                                <p class="text-gray-600">Lembre-se: apagar um arquivo da pasta sincronizada no seu computador também o apaga da nuvem para todos. Pense duas vezes!</p>
+                            </div>
+                        </li>
+                         <li class="flex items-start">
+                            <span class="text-2xl mr-3 text-yellow-500">?</span>
+                            <div>
+                                <h4 class="font-semibold">Na Dúvida, Pergunte!</h4>
+                                <p class="text-gray-600">Se não tiver certeza de onde salvar um arquivo ou como compartilhar, pergunte a um colega ou ao seu gestor.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                <div class="bg-white p-8 rounded-lg shadow-md">
+                    <h3 class="text-2xl font-bold mb-6">Exemplo de Estrutura de Pastas (SharePoint)</h3>
+                    <div class="p-4 border-l-4 border-[#81b29a] bg-gray-50 rounded-r-lg">
+                        <div class="font-mono text-sm text-gray-700 space-y-2">
+                            <div>📁 Projetos</div>
+                            <div class="ml-4">
+                                <div>📁 2024_Lancamento_ProdutoX</div>
+                                <div class="ml-4">
+                                    <div>📄 01_Planejamento</div>
+                                    <div>📄 02_Marketing</div>
+                                    <div>📄 03_Financeiro</div>
+                                    <div>📄 04_Apresentacoes</div>
+                                </div>
+                            </div>
+                            <div class="ml-4">📁 2025_Rebranding_Site</div>
+                        </div>
+                         <div class="font-mono text-sm text-gray-700 space-y-2 mt-4">
+                            <div>📁 Departamentos</div>
+                            <div class="ml-4">
+                                <div>📁 Financeiro</div>
+                                <div class="ml-4">
+                                    <div>📄 Relatorios_Mensais</div>
+                                    <div>📄 Orcamentos</div>
+                                </div>
+                            </div>
+                            <div class="ml-4">📁 Marketing</div>
+                        </div>
+                    </div>
+                     <p class="mt-4 text-sm text-gray-600">Esta estrutura ajuda a separar o trabalho por contexto (projetos, departamentos) e a manter os arquivos relacionados juntos, facilitando a localização e o gerenciamento.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-gray-800 text-white mt-24">
+        <div class="container mx-auto px-6 py-8 text-center">
+            <p>&copy; 2025 | Guia de Boas Práticas da Equipe.<p>Criado por Evandro N Cruz para facilitar nossa colaboração.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const taskSelector = document.getElementById('task-selector');
+            const onedriveCard = document.getElementById('onedrive-card');
+            const sharepointCard = document.getElementById('sharepoint-card');
+
+            taskSelector.addEventListener('change', function() {
+                const selectedValue = this.value;
+
+                onedriveCard.classList.remove('highlight', 'dim');
+                sharepointCard.classList.remove('highlight', 'dim');
+
+                if (selectedValue === 'onedrive') {
+                    onedriveCard.classList.add('highlight');
+                    sharepointCard.classList.add('dim');
+                } else if (selectedValue === 'sharepoint') {
+                    sharepointCard.classList.add('highlight');
+                    onedriveCard.classList.add('dim');
+                }
+            });
+
+            const accordionHeaders = document.querySelectorAll('.accordion-header');
+            accordionHeaders.forEach(header => {
+                header.addEventListener('click', () => {
+                    const content = header.nextElementSibling;
+                    const arrow = header.querySelector('span');
+                    
+                    if (content.style.maxHeight) {
+                        content.style.maxHeight = null;
+                        arrow.style.transform = 'rotate(0deg)';
+                    } else {
+                        document.querySelectorAll('.accordion-content').forEach(c => c.style.maxHeight = null);
+                        document.querySelectorAll('.accordion-header span').forEach(a => a.style.transform = 'rotate(0deg)');
+                        content.style.maxHeight = content.scrollHeight + 'px';
+                        arrow.style.transform = 'rotate(180deg)';
+                    }
+                });
+            });
+
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('section');
+
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.5
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        navLinks.forEach(link => {
+                            link.classList.remove('active');
+                            if (link.getAttribute('href').substring(1) === entry.target.id) {
+                                link.classList.add('active');
+                            }
+                        });
+                    }
+                });
+            }, observerOptions);
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+            
+            navLinks.forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    document.querySelector(this.getAttribute('href')).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>
